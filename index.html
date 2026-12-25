@@ -157,6 +157,22 @@
         .tag.urgent { background: var(--danger-bg); color: var(--danger); }
         .tag.success { background: var(--success-bg); color: var(--success); }
 
+        .media-thumb {
+            width: 100%; height: 185px; border-radius: 14px; overflow: hidden;
+            background: var(--surface-2); border: 1px solid var(--border);
+            position: relative; cursor: pointer;
+        }
+        .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .media-play {
+            position: absolute; inset: 0; background: rgba(2, 6, 23, 0.42);
+            display: grid; place-items: center; color: #fff; font-size: 2.2rem;
+        }
+        .media-embed {
+            width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--border); background: #000;
+        }
+        .media-embed iframe, .media-embed video { width: 100%; height: 100%; border: 0; display: block; }
+
         .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 44px; }
         .bento-item { grid-column: span 4; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-xs); }
         .bento-item.wide { grid-column: span 6; }
@@ -196,7 +212,7 @@
 
         .modal { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(5px); padding: 16px; align-items: center; justify-content: center; }
         .modal.open { display: flex; }
-        .modal-box { width: 100%; max-width: 620px; max-height: 85vh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 22px; padding: 24px; position: relative; box-shadow: var(--shadow-md); }
+        .modal-box { width: 100%; max-width: 700px; max-height: 88vh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 22px; padding: 24px; position: relative; box-shadow: var(--shadow-md); }
         .close-x { position: absolute; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 1.2rem; cursor: pointer; }
 
         .toast { position: fixed; bottom: 20px; left: 20px; z-index: 2000; background: var(--primary); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -224,7 +240,7 @@
     <header class="site-header">
         <div class="container header-inner">
             <a href="#home" class="brand" onclick="openTab('home'); return false;">
-                <div class="brand-logo"><img src="./jp.jpg" alt="شعار مدرسة الرافدين"></div>
+                <div class="brand-logo"><img src="./logo.jpg" alt="شعار مدرسة الرافدين"></div>
                 <div>
                     <h1>مدرسة الرافدين</h1>
                     <span>البوابة التعليمية الرسمية</span>
@@ -367,6 +383,13 @@
 
         <section id="activities" class="section">
             <div class="sec-head"><div><span class="eyebrow">السجل العام</span><h2>معرض الأنشطة المدرسية</h2></div></div>
+            <div class="chip-row" id="actCatChips">
+                <button type="button" class="chip active" data-cat="">الكل</button>
+                <button type="button" class="chip" data-cat="علمية">علمية</button>
+                <button type="button" class="chip" data-cat="رياضية">رياضية</button>
+                <button type="button" class="chip" data-cat="فنية">فنية</button>
+                <button type="button" class="chip" data-cat="ثقافية">ثقافية</button>
+            </div>
             <div class="grid" id="actGrid"></div>
         </section>
 
@@ -404,6 +427,13 @@
         </div>
     </div>
 
+    <div class="modal" id="actModal" onclick="if(event.target===this) closeActModal()">
+        <div class="modal-box">
+            <button type="button" class="close-x" onclick="closeActModal()">×</button>
+            <div id="actModalBody"></div>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <footer class="site-footer">
@@ -411,12 +441,10 @@
             <div class="footer-grid">
                 <div><h4>مدرسة الرافدين</h4><p>البوابة التعليمية الرسمية للمدرسة.</p></div>
                 <div><h4>الروابط المعتمدة</h4><a href="#blog" onclick="openTab('blog'); return false;">المدونة</a><a href="#assignments" onclick="openTab('assignments'); return false;">الواجبات</a><a href="#results" onclick="openTab('results'); return false;">النتائج</a></div>
-<div><h4>بيانات التواصل</h4>
-<p> العنوان الرسمي للمدرسة</p>
-<p> الهاتف المعتمد للإدارة</p>
-<p>السبت - الأربعاء: 07:30 ص - 01:00 م</p></div>
+                <div><h4>بيانات التواصل</h4><p>العنوان الرسمي للمدرسة : الشعاب - جوار جامع باسلامة </p><p>الهاتف المعتمد للإدارة: 634 177 777</p><p>السبت -  الأربعاء : 07:30 ص - 12:30 م</p></div>
             </div>
             <div class="footer-bottom">© 2026 مدرسة الرافدين — جميع الحقوق محفوظة.</div>
+            <div class="footer-bottom">تصميم م/  وائل الحبيشي       ت: 941 324 779</div>
         </div>
     </footer>
 
@@ -449,13 +477,14 @@
                 { grade: "الصف الأول الأساسي", studentNumber: "3", name: "طالب نموذج (3)", subs: [["اللغة العربية", 85], ["الرياضيات", 88], ["العلوم", 91]] }
             ],
             activities: [
-                { title: "المعرض العلمي المدرسي", cat: "علمية", desc: "عرض مشاريع الطلبة في العلوم والتطبيقات العملية." },
-                { title: "البطولة الرياضية المدرسية", cat: "رياضية", desc: "منافسات رياضية منظمة بين الصفوف." },
-                { title: "مسابقة الخط العربي", cat: "فنية", desc: "مشاركات طلابية في تحسين الخط والفنون." }
+                { title: "المعرض العلمي المدرسي", cat: "علمية", date: "2026-12-18", image: "", video: "", desc: "عرض مشاريع الطلبة في العلوم والتطبيقات العملية." },
+                { title: "البطولة الرياضية المدرسية", cat: "رياضية", date: "2026-12-12", image: "", video: "", desc: "منافسات رياضية منظمة بين الصفوف." },
+                { title: "مسابقة الخط العربي", cat: "فنية", date: "2026-12-05", image: "", video: "", desc: "مشاركات طلابية في تحسين الخط والفنون." }
             ]
         };
 
         let activeBlogType = "";
+        let activeActCat = "";
 
         function toast(msg) {
             const el = document.getElementById("toast");
@@ -475,6 +504,10 @@
         }
         function openAnnModal() { document.getElementById("annModal").classList.add("open"); }
         function closeAnnModal() { document.getElementById("annModal").classList.remove("open"); }
+        function closeActModal() {
+            document.getElementById("actModal").classList.remove("open");
+            document.getElementById("actModalBody").innerHTML = "";
+        }
         function openTab(id) {
             document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
             document.getElementById(id)?.classList.add("active");
@@ -499,6 +532,48 @@
                     renderBlog();
                 });
             });
+        }
+
+        function initActChips() {
+            document.querySelectorAll("#actCatChips .chip").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll("#actCatChips .chip").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    activeActCat = btn.dataset.cat;
+                    renderActivities();
+                });
+            });
+        }
+
+        function getYouTubeId(url) {
+            if (!url) return "";
+            const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+            return m ? m[1] : "";
+        }
+
+        function buildVideoPlayer(videoUrl) {
+            if (!videoUrl) return "";
+            const ytId = getYouTubeId(videoUrl);
+            if (ytId) {
+                return `<div class="media-embed"><iframe src="https://www.youtube.com/embed/${ytId}" title="مشغل الفيديو" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+            }
+            if (/\.mp4(\?|$)/i.test(videoUrl)) {
+                return `<div class="media-embed"><video controls preload="metadata" src="${videoUrl}"></video></div>`;
+            }
+            return "";
+        }
+
+        function openActModal(index) {
+            const a = DB.activities[index];
+            if (!a) return;
+            const player = a.video ? buildVideoPlayer(a.video) : (a.image ? `<div class="media-embed" style="aspect-ratio:auto; max-height:360px; background:transparent;"><img src="${a.image}" alt="${a.title}" style="width:100%; height:100%; object-fit:contain; border-radius:14px;"></div>` : "");
+            document.getElementById("actModalBody").innerHTML = `
+                <span class="tag">${a.cat || "نشاط"}${a.date ? " • " + a.date : ""}</span>
+                <h3 style="margin:10px 0 8px;">${a.title}</h3>
+                ${player}
+                <p style="margin-top:12px; color:var(--text-muted);">${a.desc}</p>
+            `;
+            document.getElementById("actModal").classList.add("open");
         }
 
         function renderAnn() {
@@ -596,10 +671,31 @@
             setTimeout(() => { w.print(); w.close(); }, 250);
         }
 
+        function renderActivityCard(a, idx) {
+            const ytId = getYouTubeId(a.video);
+            const thumbSrc = a.image || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+            const mediaHtml = a.video
+                ? `<div class="media-thumb" onclick="openActModal(${idx})">${thumbSrc ? `<img src="${thumbSrc}" alt="${a.title}" loading="lazy">` : ""}<div class="media-play">▶</div></div>`
+                : (a.image ? `<div class="media-thumb" onclick="openActModal(${idx})"><img src="${a.image}" alt="${a.title}" loading="lazy"></div>` : "");
+            return `
+                <div class="card">
+                    ${mediaHtml}
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <span class="tag">${a.cat || "نشاط"}</span>
+                        ${a.date ? `<small style="color:var(--text-muted);">${a.date}</small>` : ""}
+                    </div>
+                    <h3>${a.title}</h3>
+                    <p>${a.desc}</p>
+                    ${(a.video || a.image) ? `<button type="button" class="btn btn-secondary" style="margin-top:auto;" onclick="openActModal(${idx})">${a.video ? "تشغيل الفيديو" : "عرض الصورة"}</button>` : ""}
+                </div>
+            `;
+        }
+
         function renderActivities() {
-            const cards = DB.activities.map(a => `<div class="card"><span class="tag">${a.cat}</span><h3>${a.title}</h3><p>${a.desc}</p></div>`).join("");
-            document.getElementById("actGrid").innerHTML = cards;
-            document.getElementById("homeActGrid").innerHTML = cards;
+            const indexed = DB.activities.map((a, idx) => ({ a, idx }));
+            const filtered = indexed.filter(({ a }) => !activeActCat || a.cat === activeActCat);
+            document.getElementById("actGrid").innerHTML = filtered.map(({ a, idx }) => renderActivityCard(a, idx)).join("") || "<p>لا توجد أنشطة مطابقة.</p>";
+            document.getElementById("homeActGrid").innerHTML = indexed.slice(0, 3).map(({ a, idx }) => renderActivityCard(a, idx)).join("");
         }
 
         function parseCSV(text) {
@@ -659,17 +755,36 @@
                 }
             } catch (e) {}
 
+            try {
+                const resAct = await fetch("./activities.csv", { cache: "no-store" });
+                if (resAct.ok) {
+                    const rows = parseCSV(await resAct.text());
+                    if (rows.length) {
+                        DB.activities = rows.map(r => ({
+                            title: r.title || "",
+                            cat: r.cat || "عامة",
+                            date: r.date || "",
+                            image: r.image || "",
+                            video: r.video || "",
+                            desc: r.desc || ""
+                        }));
+                    }
+                }
+            } catch (e) {}
+
             document.getElementById("stBlog").textContent = DB.blog.length;
             document.getElementById("stHw").textContent = DB.assignments.length;
+            document.getElementById("stAct").textContent = DB.activities.length;
             renderAnn();
             renderBlog();
             renderAssignments();
+            renderActivities();
         }
 
         document.getElementById("stBlog").textContent = DB.blog.length;
         document.getElementById("stHw").textContent = DB.assignments.length;
         document.getElementById("stAct").textContent = DB.activities.length;
-        fillGrades(); initBlogChips(); renderAnn(); renderBlog(); renderAssignments(); renderActivities();
+        fillGrades(); initBlogChips(); initActChips(); renderAnn(); renderBlog(); renderAssignments(); renderActivities();
         try { if (localStorage.getItem("rafidain-dark") === "1") toggleTheme(); } catch (e) {}
         loadCSVData();
     </script>
